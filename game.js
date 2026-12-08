@@ -233,7 +233,7 @@ async function scene3() {
   off(); ticks.delete(reel); meterShow(false); hideHint(); if (voice) voice.close();
 
   // ÀO!
-  sfx('bigsplash'); music.water(false);
+  sfx('bigsplash'); music.stop(); // lên bờ thì im nhạc, chỉ còn tiếng hiệu ứng
   fx(wFx, 'splash', ta.x, RV.SURF + 2, 1.15, 'fx-splash', 1000);
   drops(wFx, ta.x, RV.SURF, 14, 170);
   ono(wFx, L('ono-ao'), ta.x - 26, RV.SURF - 128, .82);

@@ -319,6 +319,13 @@ const music = {
     }
   },
   water(on) { if (this.lp) this.lp.frequency.setTargetAtTime(on ? 620 : 9000, actx.currentTime, .5); },
+  stop() { // nhỏ dần trong 1 giây rồi tắt hẳn (lúc Cục Tạ ÀO! lên khỏi mặt nước)
+    if (!this.bus || this.stopped) return;
+    this.stopped = true;
+    const g = this.bus.gain, t = actx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, .0001), t); g.exponentialRampToValueAtTime(.0001, t + 1);
+    setTimeout(() => clearInterval(this.timer), 1200);
+  },
 };
 /* ---------- nút đổi tiếng Việt / tiếng Anh ---------- */
 const langBtn = $('#lang'), onLang = [];
