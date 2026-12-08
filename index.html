@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3E6D3">
+<title>Chuyện của Cục Tạ</title>
+<meta name="claude:search" content="Trò chơi nhỏ kể chuyện bằng tranh vẽ sáp màu, chơi trên điện thoại hoặc máy tính. Một cục tạ đáng yêu rơi tõm xuống sông, người chơi chỉ cần chạm để đi tiếp câu chuyện: chạm vào mồi câu, bấm liên tục để kéo lên. Màu phấn dịu kiểu truyện tranh thiếu nhi, có nhạc hộp và hiệu ứng âm thanh vui.">
+<meta name="description" content="Chuyện của Cục Tạ — một trò chơi nhỏ, chạm để chơi.">
+<meta property="og:title" content="Chuyện của Cục Tạ">
+<meta property="og:description" content="Một cục tạ rơi tõm xuống sông… Chạm để chơi.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <!-- Dòng sông nhìn cắt ngang (toạ độ 360 × 1500) -->
+    <div id="river" class="scene">
+      <div id="world">
+        <img class="bg" id="world-bg" alt="">
+        <div id="w-back"></div>
+        <svg id="line" width="360" height="1500" viewBox="0 0 360 1500" aria-hidden="true">
+          <path id="line-shadow" d="" />
+          <path id="line-main" d="" />
+        </svg>
+        <div id="w-act"></div>
+        <div id="w-fx"></div>
+        <img id="world-fg" alt="">
+      </div>
+    </div>
+    <!-- Bờ sông lúc hoàng hôn (toạ độ 360 × 800, đáy khớp đáy màn hình) -->
+    <div id="bank" class="scene hidden">
+      <div id="b-layer">
+        <img class="bg" id="bank-bg" alt="">
+        <div id="b-act"></div>
+        <div id="b-fx"></div>
+      </div>
+    </div>
+    <div id="ui">
+      <div id="caption" class="hidden"><p></p><span class="next"></span></div>
+      <div id="hint" class="hidden"></div>
+      <div id="meter" class="hidden"><div class="track"><div class="fill"></div></div><img class="cap" alt=""></div>
+    </div>
+    <div id="title">
+      <img id="t-cover" alt="">
+      <img id="t-title" alt="Chuyện của Cục Tạ">
+      <div id="t-load"><div class="bar"><i></i></div><span></span></div>
+      <button id="t-start" class="btn hidden" type="button"></button>
+      <div id="t-note" class="hidden"></div>
+    </div>
+    <div id="fade"></div>
+    <button id="lang" type="button" data-on="vi" aria-label="Đổi sang tiếng Anh"><span data-l="vi">VI</span><span data-l="en">EN</span></button>
+  </div>
+</div>
+<noscript>Trò chơi này cần bật JavaScript.</noscript>
+<script src="config.js"></script>
+<script src="img/sprites.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
