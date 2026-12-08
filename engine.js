@@ -295,48 +295,28 @@ function sfx(name) {
   }
 }
 
-/* Nhạc nền hộp nhạc (giai điệu tự viết). Dưới nước thì lọc trầm đi. */
-const MEL = [76, 0, 79, 0, 84, 0, 79, 0, 81, 0, 79, 76, 0, 0, 74, 0, 72, 0, 74, 0, 76, 0, 81, 0, 79, 0, 0, 0, 74, 0, 76, 74,
-  76, 0, 79, 0, 84, 0, 86, 0, 88, 0, 86, 84, 0, 0, 81, 0, 81, 0, 84, 0, 79, 0, 76, 0, 74, 0, 76, 0, 72, 0, 0, 0];
-const BASS = [48, 55, 45, 52, 41, 48, 43, 50, 48, 55, 45, 52, 41, 48, 43, 48];
-const STEP = 60 / 84 / 2;
-const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+/* Nhạc nền: kalimba điệu valse (music.js), to ngang hộp nhạc cũ để tiếng hiệu ứng vẫn rõ. Dưới nước thì lọc trầm đi. */
+const MUSIC_VOL = .08;
 const music = {
-  on: false, step: 0, next: 0, timer: null, bus: null, lp: null,
+  on: false, step: 0, next: 0, timer: null, bus: null, lp: null, song: null,
   start() {
     const ctx = audio(); if (!ctx || this.on) return;
     this.on = true;
     this.lp = ctx.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 9000;
     this.bus = ctx.createGain(); this.bus.gain.value = .0001;
     this.bus.connect(this.lp); this.lp.connect(master);
-    this.bus.gain.exponentialRampToValueAtTime(.3, ctx.currentTime + 2);
+    this.bus.gain.exponentialRampToValueAtTime(MUSIC_VOL, ctx.currentTime + 2);
+    try { this.song = kalimbaSong(ctx, this.bus); } catch (e) { this.song = null; } // lỗi thì game vẫn chạy, chỉ không có nhạc
     this.next = ctx.currentTime + .2;
     this.timer = setInterval(() => this.pump(), 40);
   },
   pump() {
-    const ctx = actx; if (!ctx || ctx.state !== 'running') return;
+    const ctx = actx; if (!ctx || ctx.state !== 'running' || !this.song) return;
     if (this.next < ctx.currentTime - .5) this.next = ctx.currentTime + .05; // sau khi tạm dừng
     while (this.next < ctx.currentTime + .15) {
-      const i = this.step;
-      if (MEL[i]) this.tine(mtof(MEL[i]), this.next, .22);
-      if (i % 4 === 0) this.bass(mtof(BASS[(i / 4) % 16]), this.next, .16);
-      this.step = (i + 1) % MEL.length; this.next += STEP;
+      this.song.play(this.step, this.next);
+      this.step = (this.step + 1) % this.song.steps; this.next += this.song.stepDur;
     }
-  },
-  tine(f, t, v) {
-    const ctx = actx, o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g1 = ctx.createGain(), g2 = ctx.createGain();
-    o1.type = 'sine'; o1.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 4.01;
-    g1.gain.setValueAtTime(.0001, t); g1.gain.exponentialRampToValueAtTime(v, t + .006);
-    g1.gain.exponentialRampToValueAtTime(v * .3, t + .3); g1.gain.exponentialRampToValueAtTime(.0001, t + 1.5);
-    g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(v * .16, t + .004); g2.gain.exponentialRampToValueAtTime(.0001, t + .3);
-    o1.connect(g1); o2.connect(g2); g1.connect(this.bus); g2.connect(this.bus);
-    o1.start(t); o2.start(t); o1.stop(t + 1.6); o2.stop(t + .35);
-  },
-  bass(f, t, v) {
-    const ctx = actx, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'triangle'; o.frequency.value = f;
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + 1.3);
-    o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + 1.4);
   },
   water(on) { if (this.lp) this.lp.frequency.setTargetAtTime(on ? 620 : 9000, actx.currentTime, .5); },
 };
